@@ -1,0 +1,36 @@
+/* NEXUS Design System Tokens
+ * Palette: 80% restrained dark surfaces, 15% atmospheric imagery, 5% neon accents.
+ */
+:root {
+  /* Surfaces */
+  --bg-primary: #05060b;
+  --bg-secondary: #0b1020;
+  --bg-elevated: #111525;
+  --bg-glass: rgba(11, 16, 32, 0.72);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-highlight: rgba(150, 91, 255, 0.35);
+
+  /* Brand & Accents */
+  --accent-purple: #965bff;
+  --accent-cyan: #34d8ff;
+  --accent-pink: #ea48d5;
+
+  /* Typography Colors */
+  --text-primary: #ffffff;
+  --text-secondary: #a6a6c3;
+  --text-muted: #737991;
+
+  /* Fonts */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Layout & Radii */
+  --max-width: 1280px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+
+  /* Transitions */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}

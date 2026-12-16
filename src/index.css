@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow-x: clip;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  .font-mono-label {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-primary);
+}
+::-webkit-scrollbar-thumb {
+  background: #1d233a;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2f385c;
+}
+
+/* Accessible focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+
+/* Animated gradient text & button shimmer */
+@keyframes nexus-gradient-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-gradient-text {
+  background: linear-gradient(110deg, #965bff 0%, #34d8ff 45%, #ea48d5 75%, #965bff 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: nexus-gradient-shift 7s ease-in-out infinite;
+}
+
+.animate-gradient-btn {
+  background: linear-gradient(110deg, #965bff 0%, #34d8ff 50%, #965bff 100%);
+  background-size: 200% auto;
+  animation: nexus-gradient-shift 6s ease-in-out infinite;
+}
+
+/* Aurora ambient animation (respects prefers-reduced-motion) */
+@keyframes nexus-aurora-drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(3%, -4%, 0) scale(1.08);
+    opacity: 0.95;
+  }
+}
+
+.aurora-layer {
+  animation: nexus-aurora-drift 12s ease-in-out infinite;
+}
+
+/* Slow sweeping light rays for the Cinematic Showcase backdrop */
+@keyframes nexus-beam-sweep {
+  0%, 100% {
+    transform: translateX(-18%) rotate(-14deg);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateX(18%) rotate(-10deg);
+    opacity: 0.65;
+  }
+}
+
+.showcase-beam {
+  animation: nexus-beam-sweep 11s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .aurora-layer,
+  .animate-gradient-text,
+  .animate-gradient-btn,
+  .showcase-beam {
+    animation: none;
+  }
+}
