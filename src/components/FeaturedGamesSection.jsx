@@ -1,21 +1,33 @@
-import React, { useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { RotateCcw } from 'lucide-react';
-import { AnimatedContent } from './ui/AnimatedContent';
+import { HUB_CARDS } from '../data/nexusData';
 import { OrbitCarousel } from './ui/OrbitCarousel';
+import { SectionHeader } from './ui/SectionHeader';
+
+import hubPcImg from '../assets/hub/hub-pc.jpg';
+import hubMouseImg from '../assets/hub/hub-mouse.jpg';
+import hubAudioImg from '../assets/hub/hub-audio.jpg';
+import hubDevGodotImg from '../assets/hub/hub-dev-godot.jpg';
+import hubDevBlenderImg from '../assets/hub/hub-dev-blender.jpg';
+import hubDevAsepriteImg from '../assets/hub/hub-dev-aseprite.jpg';
+import hubTicketsImg from '../assets/hub/hub-tickets.jpg';
+
+const HUB_IMAGE_MAP = {
+  'hub-gaming-pc': hubPcImg,
+  'hub-peripherals': hubMouseImg,
+  'hub-audio': hubAudioImg,
+  'hub-gamedev-guide': hubDevGodotImg,
+  'hub-3d-shaders': hubDevBlenderImg,
+  'hub-indie-art': hubDevAsepriteImg,
+  'hub-event-tickets': hubTicketsImg,
+};
 
 /**
- * Section 4: Featured Games Discovery Orbit.
- * Displays equal-sized tall cards in a 3D circular orbit carousel (preset: orbit, aspect: tall, intro: assemble).
- * Genre filter pills were removed from this section per user request; Hero search & Genres section still filter cleanly.
+ * Section 1 (after Hero): Gear, Dev Guides & Event Passes — Left Top Header.
+ * Uses the 7-card Orbit Circular Carousel (Preset: Orbit, Aspect: Tall, Intro: Rise,
+ * Autoplay: Drift Left @ 14 deg/s).
  */
-export function FeaturedGamesSection({
-  games,
-  activeGenre,
-  searchQuery,
-  onClearFilters,
-  onOpenGame,
-}) {
+export function FeaturedGamesSection({ onOpenGame }) {
   const sectionRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -23,13 +35,20 @@ export function FeaturedGamesSection({
   });
   const glowY = useTransform(scrollYProgress, [0, 1], [60, -60]);
 
-  const hasFilters = activeGenre !== 'all' || searchQuery.trim().length > 0;
+  const cards = useMemo(
+    () =>
+      HUB_CARDS.map((card) => ({
+        ...card,
+        image: HUB_IMAGE_MAP[card.id] || card.image,
+      })),
+    []
+  );
 
   return (
     <section
       id="games"
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#070A14] py-20 sm:py-28"
+      className="relative overflow-hidden bg-[#070A14] py-20 sm:py-24"
     >
       {/* Patterned Background: Cyber dot-matrix + blueprint grid */}
       <div
@@ -54,59 +73,17 @@ export function FeaturedGamesSection({
       />
 
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
-        <AnimatedContent variant="clip-up">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div>
-              <div className="flex items-center gap-3">
-                <span className="font-mono-label text-xs uppercase tracking-[0.2em] text-[#965BFF]">
-                  Game Discovery
-                </span>
-                <span className="font-mono-label inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#111525] px-2.5 py-0.5 text-[11px] text-[#34D8FF]">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#34D8FF]" />
-                  {games.length} {games.length === 1 ? 'title' : 'titles'}
-                </span>
-              </div>
-              <h2 className="font-display mt-2 text-3xl font-bold text-white sm:text-4xl">
-                Featured Games
-              </h2>
-              <p className="mt-2 max-w-xl text-sm text-[#A6A6C3] sm:text-base">
-                Drag or click any card in the orbital ring to focus a title and explore its world.
-              </p>
-            </div>
+        <div className="flex flex-col items-start gap-4">
+          {/* Left Top Header */}
+          <SectionHeader
+            align="left"
+            eyebrow="FOR GAMERS & GAME DEVELOPERS"
+            title="GEAR, DEV & PASSES"
+            highlightWords={['DEV']}
+          />
+        </div>
 
-            {hasFilters && (
-              <button
-                type="button"
-                onClick={onClearFilters}
-                className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-full border border-white/15 bg-[#111525] px-4 py-2 text-xs font-medium text-[#A6A6C3] transition-colors hover:border-[#34D8FF]/50 hover:text-white active:scale-95"
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset Filters</span>
-              </button>
-            )}
-          </div>
-        </AnimatedContent>
-
-        {/* Empty State or 3D Orbit Carousel */}
-        {games.length === 0 ? (
-          <div className="mt-12 rounded-2xl border border-white/10 bg-[#0B1020] p-12 text-center">
-            <p className="font-display text-xl font-semibold text-white">
-              No games match your current filter.
-            </p>
-            <p className="mt-2 text-sm text-[#A6A6C3]">
-              Try clearing your search query or switching back to all genres.
-            </p>
-            <button
-              type="button"
-              onClick={onClearFilters}
-              className="mt-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-[#05060B] transition-opacity hover:opacity-90"
-            >
-              Show All Games
-            </button>
-          </div>
-        ) : (
-          <OrbitCarousel items={games} onSelectItem={onOpenGame} />
-        )}
+        <OrbitCarousel items={cards} onSelectItem={onOpenGame} />
       </div>
     </section>
   );

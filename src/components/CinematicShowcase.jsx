@@ -1,18 +1,16 @@
 import React from 'react';
 import { SHOWCASE_WORLD, ESPORTS_STACK_CARDS } from '../data/nexusData';
-import { AnimatedContent } from './ui/AnimatedContent';
 import { ScrollStack } from './ui/ScrollStack';
+import { SectionHeader } from './ui/SectionHeader';
 
 /**
- * Section 5: Esports & Competitive Gaming Showcase.
- * Right-aligned esports header + ScrollStack (Stack preset, 40px distance, 22px stack distance,
- * 12% stack position, 0.05 item scale, 0.8 base scale, 0.25 dim).
+ * Section 3 (after Hero): Esports & Competitive Gaming — Left Top Header.
  */
 export function CinematicShowcase() {
   return (
     <section
       id="showcase"
-      className="relative overflow-x-clip bg-[#04050A] py-20 sm:py-28"
+      className="relative overflow-x-clip bg-[#04050A] py-20 sm:py-24"
     >
       {/* Full-bleed blurred esports arena backdrop + sweeping light beams */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -32,21 +30,15 @@ export function CinematicShowcase() {
       </div>
 
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
-        {/* Right-aligned Competitive Esports Header */}
-        <AnimatedContent variant="slide-right">
-          <div className="mb-14 ml-auto max-w-2xl text-right">
-            <span className="font-mono-label text-xs font-semibold uppercase tracking-[0.24em] text-[#34D8FF]">
-              {SHOWCASE_WORLD.eyebrow}
-            </span>
-            <h2 className="font-display mt-3 text-4xl font-bold uppercase leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              ENTER THE WORLD OF{' '}
-              <span className="animate-gradient-text">ESPORTS</span>
-            </h2>
-            <p className="mt-4 text-sm leading-relaxed text-[#A6A6C3] sm:text-base">
-              {SHOWCASE_WORLD.subtitle}
-            </p>
-          </div>
-        </AnimatedContent>
+        {/* Left Top Header */}
+        <div className="mb-12">
+          <SectionHeader
+            align="left"
+            eyebrow={SHOWCASE_WORLD.eyebrow}
+            title="ENTER THE WORLD OF ESPORTS"
+            highlightWords={['ESPORTS']}
+          />
+        </div>
 
         {/* Scroll Stack of 4 Esports Cards */}
         <ScrollStack

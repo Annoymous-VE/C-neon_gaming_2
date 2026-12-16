@@ -1,232 +1,247 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useInView } from 'framer-motion';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Monitor } from 'lucide-react';
+import { useInView } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 
 /**
- * 3D Circular Orbit Carousel (preset: orbit, aspect: tall, intro: assemble).
- * Renders equal-sized tall portrait cards arranged in an elliptical 3D orbit
- * with drag/swipe rotation, click-to-focus, and an assemble entrance animation.
+ * 3D Circular Carousel (Preset: Orbit, Aspect: Tall, Intro: Rise, Autoplay: Drift Left @ 14 deg/s).
+ * Supports smooth left/right pointer dragging with momentum, pause on hover,
+ * focus on click, and continuous slow right-to-left orbital drift when idle.
  */
 export function OrbitCarousel({ items, onSelectItem }) {
   const stageRef = useRef(null);
-  const isInView = useInView(stageRef, { once: true, amount: 0.01 });
-  const [assembled, setAssembled] = useState(false);
+  const cardRefs = useRef([]);
+  const isInView = useInView(stageRef, { once: true, amount: 0.12 });
+
   const [activeIndex, setActiveIndex] = useState(0);
-  const [dragOffset, setDragOffset] = useState(0);
-  const dragStartRef = useRef(null);
-
-  useEffect(() => {
-    if (isInView) {
-      setAssembled(true);
-      return;
-    }
-    const timer = setTimeout(() => setAssembled(true), 120);
-    return () => clearTimeout(timer);
-  }, [isInView]);
-
-  // Reset active index cleanly when filtered list changes
-  useEffect(() => {
-    setActiveIndex(0);
-    setDragOffset(0);
-  }, [items.length]);
+  const angleRef = useRef(0); // degrees
+  const velocityRef = useRef(0); // deg/sec from drag momentum
+  const draggingRef = useRef(false);
+  const hoveredRef = useRef(false);
+  const pointerXRef = useRef(0);
+  const pointerOffsetRef = useRef(0);
+  const introStartRef = useRef(null);
+  const didDragRef = useRef(false);
 
   const count = items.length;
+
+  useEffect(() => {
+    angleRef.current = 0;
+    velocityRef.current = 0;
+    setActiveIndex(0);
+  }, [count]);
+
+  useEffect(() => {
+    if (!count) return undefined;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const stepDeg = 360 / count;
+    const driftSpeed = -14; // 14 deg/s right-to-left
+    const tiltRad = (-16 * Math.PI) / 180;
+    const radius = Math.max(220, (count * (220 + 25)) / (2 * Math.PI) * 1.15);
+
+    let lastTs = null;
+    let rafId = 0;
+
+    const tick = (ts) => {
+      if (lastTs === null) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      if (isInView && introStartRef.current === null) {
+        introStartRef.current = ts;
+      }
+
+      // Intro: Rise (1.4s easeOutQuint)
+      let introProgress = 1;
+      if (!reducedMotion) {
+        if (introStartRef.current === null) {
+          introProgress = 0;
+        } else {
+          const elapsed = (ts - introStartRef.current) / 1400;
+          const clamped = Math.min(1, Math.max(0, elapsed));
+          introProgress = 1 - Math.pow(1 - clamped, 5);
+        }
+      }
+
+      // Continuous right-to-left drift when idle, or momentum decay after drag
+      if (!reducedMotion && !draggingRef.current) {
+        if (Math.abs(velocityRef.current) > 0.4) {
+          angleRef.current += velocityRef.current * dt;
+          velocityRef.current *= Math.pow(0.08, dt); // momentum decay
+        } else if (!hoveredRef.current) {
+          angleRef.current += driftSpeed * dt;
+        }
+      }
+
+      // Determine nearest front-facing card
+      const normalized = ((-angleRef.current % 360) + 360) % 360;
+      const nearest = Math.round(normalized / stepDeg) % count;
+      setActiveIndex((prev) => (prev !== nearest ? nearest : prev));
+
+      // Position every billboard card in tilted 3D orbit
+      for (let i = 0; i < count; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+
+        const deg = i * stepDeg + angleRef.current;
+        const rad = (deg * Math.PI) / 180;
+
+        // 3D ring coordinates with -16 deg X-axis orbital tilt
+        const rx = Math.sin(rad) * radius;
+        const rz = Math.cos(rad) * radius;
+        const yTilted = -rz * Math.sin(tiltRad);
+        const zTilted = rz * Math.cos(tiltRad);
+
+        // Depth: 1 at front, 0 at back
+        const depth = (zTilted / radius + 1) / 2;
+        const stretchScale = 0.64 + depth * 0.42;
+
+        // Rise intro offset
+        const riseY = (1 - introProgress) * (110 + (i % 3) * 28);
+        const riseScale = 0.78 + introProgress * 0.22;
+        const finalScale = stretchScale * riseScale;
+
+        // Depth fade (0.55) + inner shade (0.6)
+        const opacity = introProgress * (0.45 + depth * 0.55);
+        const shade = (1 - depth) * 0.6;
+
+        el.style.transform = `translate3d(${rx.toFixed(1)}px, ${(yTilted + riseY).toFixed(1)}px, 0) scale(${finalScale.toFixed(4)})`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.zIndex = String(Math.round(depth * 100));
+        el.style.setProperty('--card-shade', shade.toFixed(3));
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [count, isInView]);
+
   if (count === 0) return null;
 
-  const stepAngle = (Math.PI * 2) / count;
-  const currentAngle = -activeIndex * stepAngle + dragOffset * 0.0045;
+  const stepDeg = 360 / count;
 
-  const goPrev = () => {
-    setActiveIndex((prev) => (prev - 1 + count) % count);
-  };
-
-  const goNext = () => {
-    setActiveIndex((prev) => (prev + 1) % count);
+  const focusCard = (index) => {
+    const current = angleRef.current;
+    const targetBase = -index * stepDeg;
+    const delta = ((((targetBase - current) % 360) + 540) % 360) - 180;
+    angleRef.current = current + delta;
+    velocityRef.current = 0;
   };
 
   const handlePointerDown = (event) => {
     if (event.target.closest('button')) return;
-    dragStartRef.current = event.clientX;
+    draggingRef.current = true;
+    didDragRef.current = false;
+    pointerXRef.current = event.clientX;
+    pointerOffsetRef.current = 0;
+    velocityRef.current = 0;
   };
 
   const handlePointerMove = (event) => {
-    if (dragStartRef.current === null) return;
-    setDragOffset(event.clientX - dragStartRef.current);
+    if (!draggingRef.current) return;
+    const dx = event.clientX - pointerXRef.current;
+    pointerXRef.current = event.clientX;
+    if (Math.abs(dx) > 1) didDragRef.current = true;
+    const degDelta = dx * 0.32;
+    angleRef.current += degDelta;
+    velocityRef.current = degDelta * 18;
   };
 
   const handlePointerUp = () => {
-    if (dragStartRef.current === null) return;
-    const threshold = 48;
-    if (dragOffset > threshold) {
-      goPrev();
-    } else if (dragOffset < -threshold) {
-      goNext();
-    }
-    dragStartRef.current = null;
-    setDragOffset(0);
+    draggingRef.current = false;
   };
 
   const activeItem = items[activeIndex % count];
 
   return (
-    <div ref={stageRef} className="relative select-none pt-6">
-      {/* 3D Orbit Stage */}
+    <div ref={stageRef} className="relative select-none pt-4">
       <div
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onPointerLeave={handlePointerUp}
-        style={{ perspective: '1300px' }}
-        className="relative mx-auto flex h-[470px] w-full max-w-[1160px] cursor-grab items-center justify-center overflow-visible active:cursor-grabbing sm:h-[520px]"
+        onPointerCancel={handlePointerUp}
+        onPointerEnter={() => {
+          hoveredRef.current = true;
+        }}
+        onPointerLeave={() => {
+          hoveredRef.current = false;
+          draggingRef.current = false;
+        }}
+        style={{ perspective: '1500px' }}
+        className="relative mx-auto flex h-[430px] w-full max-w-[1160px] cursor-grab items-center justify-center overflow-visible active:cursor-grabbing sm:h-[470px]"
       >
-        {items.map((game, index) => {
-          const theta = index * stepAngle + currentAngle;
-          const sinT = Math.sin(theta);
-          const cosT = Math.cos(theta);
-          // depth: 1 at front center, 0 at far back
-          const depth = (cosT + 1) / 2;
-
-          // Responsive elliptical orbit radii
-          const radiusX = count <= 2 ? 170 : 390;
-          const radiusY = count <= 2 ? 0 : 72;
-
-          const x = sinT * radiusX;
-          const y = (1 - cosT) * -radiusY + 26;
-          const scale = count === 1 ? 1 : 0.58 + depth * 0.44;
-          const rotateY = -sinT * 18;
-          const opacity = count === 1 ? 1 : 0.35 + depth * 0.65;
-          const zIndex = Math.round(depth * 100);
+        {items.map((item, index) => {
           const isFront = index === activeIndex;
-
-          // Scatter offsets for "assemble" intro
-          const assembleX = x * 1.6 + (index % 2 === 0 ? -90 : 90);
-          const assembleY = y - 90;
-
           return (
-            <motion.div
-              key={game.id}
-              initial={{
-                x: assembleX,
-                y: assembleY,
-                scale: 0.42,
-                opacity: 0,
-                rotateZ: index % 2 === 0 ? -12 : 12,
-              }}
-              animate={
-                assembled
-                  ? {
-                      x,
-                      y,
-                      scale,
-                      opacity,
-                      rotateY,
-                      rotateZ: 0,
-                    }
-                  : {}
-              }
-              transition={{
-                type: 'spring',
-                stiffness: 140,
-                damping: 20,
-                delay: assembled ? Math.min(index * 0.04, 0.35) : 0,
-              }}
-              style={{
-                zIndex,
-                transformStyle: 'preserve-3d',
-              }}
+            <div
+              key={item.id}
+              ref={(el) => (cardRefs.current[index] = el)}
               onClick={() => {
+                if (didDragRef.current) return;
                 if (isFront) {
-                  onSelectItem(game);
+                  onSelectItem(item);
                 } else {
-                  setActiveIndex(index);
+                  focusCard(index);
                 }
               }}
-              className="absolute cursor-pointer"
+              className="absolute cursor-pointer will-change-transform"
             >
-              {/* Uniform tall portrait card */}
+              {/* Tall 220px card with 12px radius */}
               <article
-                className={`group relative flex h-[340px] w-[235px] flex-col justify-end overflow-hidden rounded-2xl border bg-[#0B1020] transition-shadow duration-300 sm:h-[385px] sm:w-[265px] ${
+                className={`group relative flex h-[310px] w-[205px] flex-col justify-end overflow-hidden rounded-[12px] border bg-[#0b0b0c] transition-[border-color,box-shadow] duration-300 sm:h-[340px] sm:w-[220px] ${
                   isFront
-                    ? 'border-[#34D8FF]/70 shadow-[0_24px_60px_rgba(52,216,255,0.22),0_0_30px_rgba(150,91,255,0.25)]'
-                    : 'border-white/15 shadow-[0_18px_40px_rgba(5,6,11,0.75)] hover:border-[#965BFF]/60'
+                    ? 'border-[#34D8FF]/75 shadow-[0_24px_56px_rgba(52,216,255,0.22),0_0_24px_rgba(150,91,255,0.22)]'
+                    : 'border-white/15 shadow-[0_18px_36px_rgba(5,6,11,0.75)] hover:border-[#965BFF]/60'
                 }`}
               >
                 <img
-                  src={game.image}
-                  alt={game.title}
-                  loading="lazy"
+                  src={item.image}
+                  alt={item.title}
                   draggable={false}
-                  className={`absolute inset-0 h-full w-full object-cover ${game.imagePosition || 'object-center'} transition-transform duration-500 group-hover:scale-105`}
+                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#05060B] via-[#05060B]/60 to-transparent" />
+                {/* Depth inner shade */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[#0b0b0c] opacity-[var(--card-shade,0)]"
+                />
 
-                {/* Top genre badge */}
-                <span className="font-mono-label absolute left-3.5 top-3.5 rounded-full border border-white/15 bg-[#05060B]/80 px-2.5 py-1 text-[10px] uppercase tracking-wider text-[#34D8FF] backdrop-blur-md">
-                  {game.genreLabel}
+                {/* Category badge */}
+                <span className="font-mono-label absolute left-3 top-3 rounded-full border border-white/15 bg-[#05060B]/80 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-[#34D8FF] backdrop-blur-md">
+                  {item.genreLabel}
                 </span>
 
-                {/* Bottom card content */}
-                <div className="relative z-10 p-5">
-                  <h3 className="font-display text-lg font-bold leading-snug text-white sm:text-xl">
-                    {game.title}
+                <div className="relative z-10 p-4">
+                  <h3 className="font-display text-base font-bold leading-snug text-white sm:text-lg">
+                    {item.title}
                   </h3>
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#C4C4DC]">
-                    {game.summary}
+                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#C4C4DC]">
+                    {item.summary}
                   </p>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#A6A6C3]">
-                      <Monitor className="h-3 w-3 text-[#965BFF]" />
-                      <span className="truncate max-w-[115px]">{game.platforms[0]}</span>
-                    </div>
-
+                  <div className="mt-3 flex items-center justify-between border-t border-white/10 pt-2.5">
+                    <span className="font-mono-label text-[10px] uppercase tracking-wider text-[#EA48D5]">
+                      {item.tagLabel || 'Explore'}
+                    </span>
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectItem(game);
+                        onSelectItem(item);
                       }}
                       className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-white transition-colors hover:text-[#34D8FF]"
                     >
-                      <span>Explore</span>
+                      <span>Details</span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
               </article>
-            </motion.div>
+            </div>
           );
         })}
-      </div>
-
-      {/* Orbit Controls & Active Title Readout */}
-      <div className="mt-4 flex items-center justify-center gap-4">
-        <button
-          type="button"
-          onClick={goPrev}
-          aria-label="Previous game in orbit"
-          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#111525] text-white transition-colors hover:border-[#34D8FF] hover:text-[#34D8FF] active:scale-95"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
-
-        <div className="min-w-[190px] text-center">
-          <div className="font-mono-label text-[11px] uppercase tracking-widest text-[#34D8FF]">
-            {String(activeIndex + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}
-          </div>
-          <div className="font-display text-sm font-semibold text-white">
-            {activeItem?.title}
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={goNext}
-          aria-label="Next game in orbit"
-          className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#111525] text-white transition-colors hover:border-[#34D8FF] hover:text-[#34D8FF] active:scale-95"
-        >
-          <ChevronRight className="h-5 w-5" />
-        </button>
       </div>
     </div>
   );

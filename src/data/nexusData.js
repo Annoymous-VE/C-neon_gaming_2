@@ -8,10 +8,10 @@
 
 export const NAV_LINKS = [
   { id: 'discover', label: 'Discover', href: '#discover' },
-  { id: 'wall', label: 'Game Wall', href: '#wall' },
-  { id: 'games', label: 'Games', href: '#games' },
-  { id: 'showcase', label: 'Worlds', href: '#showcase' },
+  { id: 'games', label: 'Gear & Dev', href: '#games' },
   { id: 'culture', label: 'Culture', href: '#culture' },
+  { id: 'showcase', label: 'Esports', href: '#showcase' },
+  { id: 'wall', label: 'Featured', href: '#wall' },
 ];
 
 export const QUICK_CATEGORIES = [
@@ -549,6 +549,100 @@ export const SHOWCASE_WORLD = {
   subtitle:
     'Enter into the world of esports — where split-second reflexes, tactical team synergy, and stadium-scale pressure collide.',
 };
+
+export const HUB_CARDS = [
+  {
+    id: 'hub-gaming-pc',
+    title: 'Custom Gaming PCs & Rigs',
+    genreLabel: 'Hardware',
+    tagLabel: 'PC Builds',
+    summary: 'High-airflow liquid-cooled rigs and GPU benchmarks tuned for 240Hz play.',
+    description:
+      'Compare curated desktop builds, GPU pairings, and thermal-tuned components designed for competitive frame rates and smooth 4K worlds.',
+    highlights: ['240Hz+ competitive frame-time targets', 'Modular upgrade paths', 'Curated thermal & PSU guides'],
+    platforms: ['Desktop', 'Workstation'],
+    image: '/images/hub/hub-pc.jpg',
+    tags: ['PC', 'Hardware', 'Builds'],
+  },
+  {
+    id: 'hub-peripherals',
+    title: 'Pro Mice & Keyboards',
+    genreLabel: 'Peripherals',
+    tagLabel: 'Gear',
+    summary: 'Ultra-lightweight wireless mice, rapid-trigger switches, and low-latency pads.',
+    description:
+      'Explore precision input gear built for fast flicks, crisp actuation, and zero wireless interference.',
+    highlights: ['Sub-60g wireless esports mice', 'Hall-effect rapid-trigger boards', 'Low-friction control surfaces'],
+    platforms: ['PC', 'Console'],
+    image: '/images/hub/hub-mouse.jpg',
+    tags: ['Mouse', 'Keyboard', 'Gear'],
+  },
+  {
+    id: 'hub-audio',
+    title: 'Spatial Audio & Earphones',
+    genreLabel: 'Audio',
+    tagLabel: 'Headsets',
+    summary: 'Studio IEMs, open-back headsets, and acoustic tuning for positional clarity.',
+    description:
+      'Hear every footstep and environmental cue with tournament-grade in-ear monitors and low-latency wireless audio.',
+    highlights: ['Balanced acoustic imaging', 'Noise-isolating stage IEMs', 'Broadcast-clear boom mics'],
+    platforms: ['PC', 'PS5', 'Mobile'],
+    image: '/images/hub/hub-audio.jpg',
+    tags: ['Earphones', 'Audio', 'Headsets'],
+  },
+  {
+    id: 'hub-gamedev-guide',
+    title: 'Game Dev & Engine Guides',
+    genreLabel: 'Dev Courses',
+    tagLabel: 'Programming',
+    summary: 'Hands-on C++, GDScript, physics loops, and netcode guides for game programmers.',
+    description:
+      'Structured developer tracks covering entity architectures, deterministic physics, input buffering, and multiplayer replication.',
+    highlights: ['Engine architecture & C++ patterns', '60fps profiling & memory budgets', 'Complete playable starter repos'],
+    platforms: ['Godot', 'Unreal', 'C++'],
+    image: '/images/hub/hub-dev-godot.jpg',
+    tags: ['Game Dev', 'Programming', 'Courses'],
+  },
+  {
+    id: 'hub-3d-shaders',
+    title: '3D Art & Shader Workshops',
+    genreLabel: '3D & Shaders',
+    tagLabel: 'Workshop',
+    summary: 'Master Blender hard-surface modeling, PBR materials, and custom neon shaders.',
+    description:
+      'Step-by-step courses for environment artists and technical artists crafting stylized sci-fi props and real-time lighting.',
+    highlights: ['PBR material pipelines', 'HLSL / GLSL post-processing', 'Game-ready LOD & UV workflows'],
+    platforms: ['Blender', 'Shaders'],
+    image: '/images/hub/hub-dev-blender.jpg',
+    tags: ['3D Art', 'Shaders', 'Course'],
+  },
+  {
+    id: 'hub-indie-art',
+    title: '2D Pixel & Indie Dev Track',
+    genreLabel: 'Indie Dev',
+    tagLabel: 'Course',
+    summary: 'Frame-by-frame animation, tilemaps, and game-feel polish for solo creators.',
+    description:
+      'Learn sprite rigging, palette harmony, and juice techniques to ship memorable 2D action and platformer titles.',
+    highlights: ['Keyframe & smear animation', 'Palette & lighting contrast', 'Indie launch checklists'],
+    platforms: ['Aseprite', '2D Engines'],
+    image: '/images/hub/hub-dev-aseprite.jpg',
+    tags: ['Indie Dev', 'Pixel Art', 'Courses'],
+  },
+  {
+    id: 'hub-event-tickets',
+    title: 'Arena & LAN Event Tickets',
+    genreLabel: 'Event Passes',
+    tagLabel: 'Tickets',
+    summary: 'Reserve floor seats, BYOC LAN passes, and developer expo badges.',
+    description:
+      'Browse upcoming community LAN nights, championship arena passes, and indie showcase expo tickets in one place.',
+    highlights: ['Main-stage arena seating', 'BYOC weekend LAN tables', 'Dev summit & playtest access'],
+    platforms: ['Arena Pass', 'LAN Badge'],
+    image: '/images/hub/hub-tickets.jpg',
+    tags: ['Tickets', 'Events', 'LAN'],
+  },
+];
 
 export const ESPORTS_STACK_CARDS = [
   {

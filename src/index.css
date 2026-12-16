@@ -76,6 +76,123 @@
   animation: nexus-gradient-shift 6s ease-in-out infinite;
 }
 
+/* Cyberpunk chromatic glitch slices (visible continuously while on the page) */
+@keyframes nexus-glitch-slice-a {
+  0%, 72%, 100% {
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  74% {
+    clip-path: inset(12% 0 58% 0);
+    transform: translate3d(-5px, -1px, 0);
+    opacity: 0.9;
+  }
+  77% {
+    clip-path: inset(62% 0 14% 0);
+    transform: translate3d(4px, 1px, 0);
+    opacity: 0.9;
+  }
+  80% {
+    clip-path: inset(34% 0 42% 0);
+    transform: translate3d(-3px, 0, 0);
+    opacity: 0.85;
+  }
+  84% {
+    clip-path: inset(75% 0 8% 0);
+    transform: translate3d(5px, -1px, 0);
+    opacity: 0.9;
+  }
+  88% {
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes nexus-glitch-slice-b {
+  0%, 70%, 100% {
+    clip-path: inset(100% 0 0 0);
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  73% {
+    clip-path: inset(48% 0 24% 0);
+    transform: translate3d(5px, 1px, 0);
+    opacity: 0.9;
+  }
+  76% {
+    clip-path: inset(18% 0 64% 0);
+    transform: translate3d(-4px, -1px, 0);
+    opacity: 0.9;
+  }
+  79% {
+    clip-path: inset(70% 0 10% 0);
+    transform: translate3d(3px, 0, 0);
+    opacity: 0.85;
+  }
+  83% {
+    clip-path: inset(8% 0 74% 0);
+    transform: translate3d(-5px, 1px, 0);
+    opacity: 0.9;
+  }
+  87% {
+    clip-path: inset(100% 0 0 0);
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes nexus-cyber-jitter {
+  0%, 72%, 90%, 100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+  }
+  75% {
+    transform: translate3d(-2px, 0, 0) skewX(-3deg);
+  }
+  78% {
+    transform: translate3d(2px, 0, 0) skewX(2deg);
+  }
+  82% {
+    transform: translate3d(-1px, 0, 0) skewX(-2deg);
+  }
+}
+
+.cyber-text {
+  position: relative;
+  display: inline-block;
+  background: linear-gradient(110deg, #34d8ff 0%, #965bff 45%, #ea48d5 85%, #34d8ff 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px rgba(150, 91, 255, 0.4));
+  animation:
+    nexus-gradient-shift 5s ease-in-out infinite,
+    nexus-cyber-jitter 2.6s infinite;
+}
+
+.cyber-text::before,
+.cyber-text::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.cyber-text::before {
+  color: #34d8ff;
+  text-shadow: -2px 0 #34d8ff;
+  animation: nexus-glitch-slice-a 2.6s infinite steps(1, end);
+}
+
+.cyber-text::after {
+  color: #ea48d5;
+  text-shadow: 2px 0 #ea48d5;
+  animation: nexus-glitch-slice-b 2.6s infinite steps(1, end);
+}
+
 /* Aurora ambient animation (respects prefers-reduced-motion) */
 @keyframes nexus-aurora-drift {
   0%, 100% {
@@ -115,7 +232,12 @@
   .aurora-layer,
   .animate-gradient-text,
   .animate-gradient-btn,
-  .showcase-beam {
+  .showcase-beam,
+  .cyber-text {
     animation: none;
+  }
+  .cyber-text::before,
+  .cyber-text::after {
+    display: none;
   }
 }

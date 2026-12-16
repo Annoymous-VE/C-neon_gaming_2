@@ -84,33 +84,24 @@ export function App() {
 
         <main>
           <Hero
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
-            onSearchSubmit={() => scrollToSection('games')}
-            onSelectQuickCategory={handleSelectGenre}
             onExploreGames={() => scrollToSection('games')}
             onDiscoverWorlds={() => scrollToSection('showcase')}
-            matchCount={filteredGames.length}
-          />
-
-          <GameWallSection
-            onOpenGame={(game) => setModalItem({ type: 'game', data: game })}
           />
 
           <FeaturedGamesSection
-            games={filteredGames}
-            activeGenre={activeGenre}
-            searchQuery={searchQuery}
-            onClearFilters={handleClearFilters}
             onOpenGame={(game) => setModalItem({ type: 'game', data: game })}
           />
-
-          <CinematicShowcase />
 
           <CultureSection
             onOpenCulture={(culture) =>
               setModalItem({ type: 'culture', data: culture })
             }
+          />
+
+          <CinematicShowcase />
+
+          <GameWallSection
+            onOpenGame={(game) => setModalItem({ type: 'game', data: game })}
           />
 
           <FinalCta onExploreGames={() => scrollToSection('games')} />

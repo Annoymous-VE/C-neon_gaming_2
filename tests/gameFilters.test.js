@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { filterGames, findGenreById } from '../src/utils/gameFilters.js';
-import { GAMES, GENRES, DRIFT_WALL_GAMES } from '../src/data/nexusData.js';
+import { GAMES, GENRES, DRIFT_WALL_GAMES, HUB_CARDS } from '../src/data/nexusData.js';
+
+test('hub cards contain 7 gamer & developer entries with local images', () => {
+  assert.equal(HUB_CARDS.length, 7);
+  for (const card of HUB_CARDS) {
+    assert.ok(card.title && card.image.startsWith('/images/hub/'));
+  }
+});
 
 test('drift wall has 18 game tiles with local artwork paths', () => {
   assert.ok(DRIFT_WALL_GAMES.length >= 18, `Expected >= 18 drift wall games, got ${DRIFT_WALL_GAMES.length}`);

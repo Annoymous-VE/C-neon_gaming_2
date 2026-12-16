@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 
 /**
  * Staggered word-by-word headline reveal (ReactBits SplitText-inspired).
- * Supports highlighting specific words with a moving purple-to-cyan gradient.
+ * Highlighted words receive continuous cyberpunk glitch slices via .cyber-text + data-text.
  */
 export function SplitText({ text, highlightWords = [], className = '', delay = 0 }) {
   const words = text.split(' ');
@@ -15,10 +15,13 @@ export function SplitText({ text, highlightWords = [], className = '', delay = 0
         return (
           <span
             key={`${word}-${index}`}
-            className="mr-[0.26em] inline-block overflow-hidden align-bottom last:mr-0"
+            className={`mr-[0.26em] inline-block align-bottom last:mr-0 ${
+              isHighlighted ? 'overflow-visible' : 'overflow-hidden'
+            }`}
           >
             <motion.span
-              className={`inline-block ${isHighlighted ? 'animate-gradient-text' : ''}`}
+              data-text={isHighlighted ? word : undefined}
+              className={`inline-block ${isHighlighted ? 'cyber-text' : ''}`}
               initial={{ y: '105%', opacity: 0 }}
               animate={{ y: '0%', opacity: 1 }}
               transition={{
